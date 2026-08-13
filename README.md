@@ -2,7 +2,8 @@
 
 **Status: work in progress**, sample code similar to the examples shown in [this video](https://www.youtube.com/watch?v=sbwYAnbf7NU) (November 2025), but I evolved the workflow a few times since then. At the time of the video, Claude Skills were brand new and I still heavily used Claude slash commands which are now out of vogue. The work that was done by Claude Commands in the video is done by Claude skills in this repo. You can still use syntax like `customize-detection-rule` in your terminal.
 
-> **I now mostly use the [Datadog MCP server](https://docs.datadoghq.com/mcp_server/tools/) for this type of work instead** — specifically
+> [!IMPORTANT]
+> I now mostly use the [Datadog MCP server](https://docs.datadoghq.com/mcp_server/tools/) for this type of work instead — specifically
 > [`create_datadog_security_detection_rule`](https://docs.datadoghq.com/mcp_server/tools/#create_datadog_security_detection_rule) and
 > [`update_datadog_security_detection_rule`](https://docs.datadoghq.com/mcp_server/tools/#update_datadog_security_detection_rule).
 > It handles real cloud audit-log data much more smoothly than this repo's skill/subagent setup. This repo is kept
