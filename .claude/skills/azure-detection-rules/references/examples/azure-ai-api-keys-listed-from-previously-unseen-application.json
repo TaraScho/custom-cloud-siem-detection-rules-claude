@@ -1,0 +1,54 @@
+{
+  "name": "Azure AI API keys listed from previously unseen application",
+  "isEnabled": true,
+  "queries": [
+    {
+      "query": "source:(azure.machinelearningservices OR azure.cognitiveservices) @evt.name:(\"MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/LISTKEYS/ACTION\" OR \"MICROSOFT.COGNITIVESERVICES/ACCOUNTS/LISTKEYS/ACTION\") @evt.outcome:Success",
+      "groupByFields": [
+        "subscription_id"
+      ],
+      "hasOptionalGroupByFields": false,
+      "distinctFields": [],
+      "metric": "@identity.claims.appid",
+      "metrics": [
+        "@identity.claims.appid"
+      ],
+      "aggregation": "new_value",
+      "name": "azure_ai_list_keys_unusual_application",
+      "dataSource": "logs"
+    }
+  ],
+  "options": {
+    "evaluationWindow": 0,
+    "detectionMethod": "new_value",
+    "maxSignalDuration": 86400,
+    "keepAlive": 3600,
+    "newValueOptions": {
+      "forgetAfter": 14,
+      "learningDuration": 7,
+      "learningThreshold": 0,
+      "learningMethod": "duration",
+      "instantaneousBaseline": false,
+      "instantaneousBaselineTimeoutMinutes": 30
+    }
+  },
+  "cases": [
+    {
+      "name": "azure_ai_list_keys_unusual_application",
+      "status": "medium",
+      "notifications": []
+    }
+  ],
+  "message": "## Goal\nDetect when a previously unseen application lists keys for Azure AI and ML services.\n\n## Strategy\nMonitor Azure activity logs for  when a previously unseen application lists keys for Azure AI and ML services. This may indicate an attacker listing keys with compromised Azure tokens through the Azure CLI, direct web requests, or other tooling. Compromised keys may be used in attacks such as LLM hijacking (LLMjacking).\n\n## Triage and response\n1. Verify if the user or service principal is expected to be working with Azure AI and ML services, and if they are using these services outside of available web portals.\n    - Use the value `{{@identity.claims.appid}}` in the Enterprise Application section of Microsoft Entra to gather further context about the application used.\n2. If the activity is not expected, investigate activity around the user and IP generating this event.\n",
+  "tags": [
+    "technique:T1555-credentials-from-password-stores",
+    "source:azure",
+    "tactic:TA0006-credential-access",
+    "mitre_platform:iaas",
+    "security:attack",
+    "mitre_platform:cloud"
+  ],
+  "hasExtendedTitle": true,
+  "type": "log_detection",
+  "filters": []
+}

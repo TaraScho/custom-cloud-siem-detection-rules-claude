@@ -1,0 +1,13 @@
+.env
+
+# Terraform provider cache and local state.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/

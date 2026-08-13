@@ -1,0 +1,56 @@
+{
+  "name": "Google Cloud BigQuery results saved to cloud storage by a previously unseen user",
+  "isEnabled": true,
+  "queries": [
+    {
+      "query": "source:gcp.bigquery.project @evt.name:google.cloud.bigquery.v*.JobService.InsertJob @data.protoPayload.metadata.jobChange.job.jobConfig.extractConfig.destinationUris:(gs\\:\\/\\/* OR s3\\:\\/\\/* OR azure\\:\\/\\/*)  @data.resource.type:bigquery_project @data.protoPayload.metadata.jobChange.job.jobConfig.type:EXPORT",
+      "groupByFields": [
+        "project_id"
+      ],
+      "hasOptionalGroupByFields": false,
+      "distinctFields": [],
+      "metric": "@usr.id",
+      "metrics": [
+        "@usr.id"
+      ],
+      "aggregation": "new_value",
+      "name": "",
+      "dataSource": "logs"
+    }
+  ],
+  "options": {
+    "evaluationWindow": 0,
+    "detectionMethod": "new_value",
+    "maxSignalDuration": 86400,
+    "keepAlive": 3600,
+    "newValueOptions": {
+      "forgetAfter": 28,
+      "learningDuration": 7,
+      "learningThreshold": 0,
+      "learningMethod": "duration",
+      "instantaneousBaseline": false,
+      "instantaneousBaselineTimeoutMinutes": 30
+    },
+    "decreaseCriticalityBasedOnEnv": true
+  },
+  "cases": [
+    {
+      "name": "",
+      "status": "low",
+      "notifications": []
+    }
+  ],
+  "message": "## Goal\nDetect when a previously unseen user attempts to export Google Cloud BigQuery results to cloud storage.\n\n## Strategy\nThis rule monitors Google Cloud Audit Logs to determine when a previously unseen user attempts to export Google Cloud BigQuery results to cloud storage. An attacker who has already gained initial access may try to exfiltrate data by saving BigQuery results to external cloud storage outside of the compromised organization.\n\n**Notes:** \n\n* This rule uses the `New Value` detection method, to determine when a previously unseen user performs this action.\n\n## Triage and response\n1. Reach out to the user or owner of the service account to determine if this action is legitimate.\n2. If the action is legitimate, consider including the IP address or ASN in a suppression list. See this article on [Best practices for creating detection rules with Datadog Cloud SIEM][1] for more information.\n3. Otherwise, use the Cloud SIEM - IP Investigation dashboard to see if the IP address: `{{@network.client.ip}}` has taken other actions.\n4. If the results of the triage indicate that an attacker has taken the action, begin your company's incident response process and investigate.\n\n[1]: https://www.datadoghq.com/blog/writing-datadog-security-detection-rules/#fine-tune-security-signals-to-reduce-noise",
+  "tags": [
+    "source:gcp",
+    "technique:T1537-transfer-data-to-cloud-account",
+    "scope:google-cloud-bigquery",
+    "mitre_platform:iaas",
+    "tactic:TA0010-exfiltration",
+    "security:attack",
+    "mitre_platform:cloud"
+  ],
+  "hasExtendedTitle": true,
+  "type": "log_detection",
+  "filters": []
+}

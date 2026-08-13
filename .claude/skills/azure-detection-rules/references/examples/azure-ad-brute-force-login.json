@@ -1,0 +1,62 @@
+{
+  "name": "Azure AD brute force login",
+  "isEnabled": true,
+  "queries": [
+    {
+      "query": "source:azure.activedirectory @evt.category:SignInLogs @evt.outcome:failure @properties.status.errorCode:(50126 OR 50053 OR 53003 OR 50135 OR 50055)",
+      "groupByFields": [
+        "@usr.id",
+        "@properties.appId"
+      ],
+      "hasOptionalGroupByFields": false,
+      "distinctFields": [],
+      "aggregation": "count",
+      "name": "failed_login",
+      "dataSource": "logs"
+    },
+    {
+      "query": "source:azure.activedirectory @evt.category:SignInLogs @evt.outcome:success -message:(\"MFA requirement satisfied by claim in the token\" OR \"MFA requirement satisfied by strong authentication\" OR \"MFA requirement skipped due to remembered device\" OR \"MFA requirement satisfied by claim provided by external provider\" OR \"MFA completed in Azure AD\")",
+      "groupByFields": [
+        "@usr.id",
+        "@properties.appId"
+      ],
+      "hasOptionalGroupByFields": false,
+      "distinctFields": [],
+      "aggregation": "count",
+      "name": "successful_login",
+      "dataSource": "logs"
+    }
+  ],
+  "options": {
+    "evaluationWindow": 300,
+    "detectionMethod": "threshold",
+    "maxSignalDuration": 3600,
+    "keepAlive": 3600
+  },
+  "cases": [
+    {
+      "name": "Successful login",
+      "status": "low",
+      "notifications": [],
+      "condition": "failed_login > 4 && successful_login > 0"
+    },
+    {
+      "name": "Unsuccessful",
+      "status": "info",
+      "notifications": [],
+      "condition": "failed_login > 4"
+    }
+  ],
+  "message": "## Goal\nDetect when a user is a victim of an Account Take Over (ATO) by a brute force attack.\n\n## Strategy\nMonitor Azure Active Directory Sign-in logs and detect when any `@evt.category` is equal to  `SignInLogs`, and `@evt.outcome` is equal to `failure`.\n\n## Triage and response\n1. Inspect the log and determine if this was a valid login attempt.\n2. If the user was compromised, rotate user credentials.\n\n## Changelog\n* 26 October 2022 - Updated query.\n",
+  "tags": [
+    "source:azure",
+    "tactic:TA0006-credential-access",
+    "technique:T1110-brute-force",
+    "mitre_platform:iaas",
+    "security:attack",
+    "mitre_platform:cloud"
+  ],
+  "hasExtendedTitle": true,
+  "type": "log_detection",
+  "filters": []
+}

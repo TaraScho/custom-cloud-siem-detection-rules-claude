@@ -1,0 +1,49 @@
+{
+  "name": "AWS S3 Public Access Block removed",
+  "isEnabled": true,
+  "queries": [
+    {
+      "query": "source:cloudtrail -@level:error @evt.name:DeleteAccountPublicAccessBlock",
+      "groupByFields": [
+        "@userIdentity.arn"
+      ],
+      "hasOptionalGroupByFields": false,
+      "distinctFields": [],
+      "aggregation": "count",
+      "name": "public_access_block_removed",
+      "dataSource": "logs"
+    }
+  ],
+  "options": {
+    "evaluationWindow": 300,
+    "detectionMethod": "threshold",
+    "maxSignalDuration": 3600,
+    "keepAlive": 3600,
+    "decreaseCriticalityBasedOnEnv": true
+  },
+  "cases": [
+    {
+      "name": "User removed public access block",
+      "status": "high",
+      "notifications": [],
+      "condition": "public_access_block_removed > 0"
+    }
+  ],
+  "message": "## Goal\nDetect when the S3 Public Access Block configuration has been removed \n\n## Strategy\nThis rule lets you monitor this CloudTrail API call to detect if an attacker is deleting the S3 Public Access Block configuration:\n\n* [DeleteAccountPublicAccessBlock][1]\n\n## Triage and response\n1. Determine who the user was who made this API call.\n2. Contact the user and inform them of best practices of enabling Public Access Block on S3 buckets.\n3. Re-enable Public Access Block on the S3 bucket.\n\nMore details on S3 Public Block Public Access can be found [here][2].\n\n[1]: https://docs.aws.amazon.com/cli/latest/reference/s3api/delete-public-access-block.html\n[2]: https://docs.aws.amazon.com/AmazonS3/latest/dev/access-control-block-public-access.html\n\n## Changelog\n* 18 March 2022 - Updated severity and query.\n* 31 October 2022 - Updated severity.",
+  "tags": [
+    "security:compliance",
+    "control:7.2.1",
+    "iaas:aws",
+    "scope:s3",
+    "source:cloudtrail",
+    "technique:T1562-impair-defenses",
+    "tactic:TA0005-defense-evasion",
+    "mitre_platform:iaas",
+    "framework:pci",
+    "security:attack",
+    "mitre_platform:cloud"
+  ],
+  "hasExtendedTitle": true,
+  "type": "log_detection",
+  "filters": []
+}
